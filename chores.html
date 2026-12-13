@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家事当番表をつくる</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="希望シフト">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF1F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151A22" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EEF1F4;
+  --card: #FFFFFF;
+  --ink: #1F2A3A;
+  --sub: #5D6878;
+  --line: #D3D9E1;
+  --marker: #FFE45C;
+  --marker-ink: #3A3000;
+  --sun: #C2413B;
+  --sat: #2F62B8;
+  --accent: #1F2A3A;
+  --accent-ink: #FFFFFF;
+  --warn-bg: #FFF1E6;
+  --warn-ink: #8A3B00;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151A22; --card: #1E2430; --ink: #E8ECF2; --sub: #A3ADBB; --line: #343C4A;
+    --marker: #E8C93A; --marker-ink: #1E1900; --sun: #F07A72; --sat: #7FA8F0;
+    --accent: #E8ECF2; --accent-ink: #151A22; --warn-bg: #3A2614; --warn-ink: #FFC08A;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #151A22; --card: #1E2430; --ink: #E8ECF2; --sub: #A3ADBB; --line: #343C4A;
+  --marker: #E8C93A; --marker-ink: #1E1900; --sun: #F07A72; --sat: #7FA8F0;
+  --accent: #E8ECF2; --accent-ink: #151A22; --warn-bg: #3A2614; --warn-ink: #FFC08A;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%;
+}
+main { max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--sat); outline-offset: 2px; }
+
+.back { display: inline-block; margin-bottom: 8px; padding: 6px 0; color: var(--sub); font-size: .9rem;
+  font-weight: 500; text-decoration: none; }
+.back:focus-visible { outline: 2px solid var(--sat); outline-offset: 2px; }
+
+.month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.month h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: .02em; }
+.month h1 small { display: block; font-size: .8rem; font-weight: 500; color: var(--sub); letter-spacing: 0; }
+.nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+
+section { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+section.cal-wrap { padding: 12px 8px; }
+h2 { margin: 0 0 4px; font-size: 1.05rem; }
+h2 .count { font-size: .85rem; font-weight: 500; color: var(--sub); margin-left: 4px; }
+.hint { margin: 0 0 12px; font-size: .85rem; color: var(--sub); }
+.cal-wrap .hint { padding: 0 8px; }
+
+/* カレンダー（曜日の並び・色は希望シフト作成と同じ） */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.dow { text-align: center; font-size: .75rem; color: var(--sub); padding-bottom: 2px; }
+.dow.sun { color: var(--sun); } .dow.sat { color: var(--sat); }
+.cell { position: relative; min-height: 64px; border-radius: 8px; background: var(--paper);
+  padding: 22px 2px 3px; display: flex; flex-direction: column; gap: 2px; }
+.cell-add { position: absolute; inset: 0; width: 100%; border: none; border-radius: 8px; background: transparent;
+  padding: 0; cursor: pointer; }
+.cell-add:hover { background: color-mix(in srgb, var(--sat) 10%, transparent); }
+.num { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: .9rem; font-weight: 500;
+  pointer-events: none; }
+.cell.sun .num { color: var(--sun); } .cell.sat .num { color: var(--sat); }
+.cell.today { box-shadow: inset 0 0 0 2px var(--sat); }
+.chip { position: relative; z-index: 1; display: block; width: 100%; border: none; border-radius: 5px;
+  background: var(--marker); color: var(--marker-ink); font: inherit; font-size: .62rem; line-height: 1.25;
+  padding: 2px 3px; text-align: left; cursor: pointer; }
+.chip span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .c { font-weight: 700; }
+.chip .p { opacity: .8; }
+
+/* 家事・担当者の登録 */
+.adder { display: flex; gap: 8px; }
+.text-in { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; min-height: 44px; width: 100%; }
+.adder .text-in { flex: 1; min-width: 0; }
+.secondary { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.secondary.strong { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.secondary.danger { color: var(--sun); }
+.secondary:disabled { opacity: .45; cursor: default; }
+.err { margin: 8px 0 0; font-size: .85rem; color: var(--warn-ink); }
+.items { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.items li { display: flex; align-items: center; gap: 2px; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 2px 2px 12px; font-size: .9rem; max-width: 100%; }
+.items li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.items li.fixed { padding-right: 12px; color: var(--sub); }
+.items .del { width: 32px; height: 32px; flex: none; border: none; border-radius: 50%; background: transparent;
+  color: var(--sub); font: inherit; font-size: 1rem; cursor: pointer; }
+
+/* ダイアログ */
+dialog { border: none; border-radius: 16px; padding: 0; background: var(--card); color: var(--ink);
+  width: min(calc(100vw - 32px), 400px); }
+dialog::backdrop { background: rgba(10, 14, 20, .45); }
+.dlg-body { padding: 20px; }
+.dlg-body h2 { margin-bottom: 14px; }
+.label { font-weight: 700; font-size: .95rem; margin: 0 0 6px; display: block; }
+.dlg-body select { margin-bottom: 14px; }
+.msg { border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin: 0 0 14px; background: var(--warn-bg); color: var(--warn-ink); }
+.dlg-btns { display: flex; gap: 8px; }
+.dlg-btns button { flex: 1; padding: 0 8px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ メニューへ戻る</a>
+  <div class="month">
+    <button class="nav" id="prev" aria-label="前の月">‹</button>
+    <h1 id="title"></h1>
+    <button class="nav" id="next" aria-label="次の月">›</button>
+  </div>
+
+  <section class="cal-wrap">
+    <p class="hint">日付の空いているところをタップすると家事を登録できます。登録した家事をタップすると変更・削除できます。</p>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section>
+    <h2>家事<span class="count" id="choreCount"></span></h2>
+    <p class="hint">最大10個まで登録できます。</p>
+    <div class="adder">
+      <input class="text-in" id="choreIn" type="text" maxlength="20" placeholder="例：料理" aria-label="家事の名前">
+      <button class="secondary strong" id="choreAdd" type="button">追加</button>
+    </div>
+    <p class="err" id="choreErr" hidden></p>
+    <ul class="items" id="choreList"></ul>
+  </section>
+
+  <section>
+    <h2>担当者<span class="count" id="personCount"></span></h2>
+    <p class="hint">最大10名まで登録できます。「誰か」は最初から選べます。</p>
+    <div class="adder">
+      <input class="text-in" id="personIn" type="text" maxlength="20" placeholder="例：山田太郎" aria-label="担当者の名前">
+      <button class="secondary strong" id="personAdd" type="button">追加</button>
+    </div>
+    <p class="err" id="personErr" hidden></p>
+    <ul class="items" id="personList"></ul>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-body">
+    <h2 id="dlgTitle"></h2>
+    <label class="label" for="selChore">家事</label>
+    <select class="text-in" id="selChore"></select>
+    <label class="label" for="selPerson">担当者</label>
+    <select class="text-in" id="selPerson"></select>
+    <p class="msg" id="dlgErr" role="alert" hidden></p>
+    <div class="dlg-btns">
+      <button class="secondary" id="dlgBack" type="button">戻る</button>
+      <button class="secondary danger" id="dlgDelete" type="button">削除</button>
+      <button class="secondary strong" id="dlgRegister" type="button">登録</button>
+      <button class="secondary strong" id="dlgChange" type="button">変更</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  const DOW = ["日", "月", "火", "水", "木", "金", "土"];
+  const KEY = "chore-tool-v1";
+  const MAX = 10;
+  const SOMEONE = "someone"; // 「誰か」は常に選択肢にある固定の担当者
+  const $ = (id) => document.getElementById(id);
+
+  // ---- 状態 ----
+  const now = new Date();
+  let y = now.getFullYear(), m = now.getMonth() + 1; // 初期表示は今月
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  const chores = Array.isArray(saved.chores) ? saved.chores : [];   // [{id, name}]
+  const people = Array.isArray(saved.people) ? saved.people : [];   // [{id, name}]
+  const months = saved.months && typeof saved.months === "object" ? saved.months : {}; // {"2026-12": {"5": [{id, chore, person}]}}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ chores, people, months })); } catch (e) {}
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  function mk() { return y + "-" + String(m).padStart(2, "0"); }
+  function daysIn() { return new Date(y, m, 0).getDate(); }
+  function dow(d) { return new Date(y, m - 1, d).getDay(); }
+  function dayLabel(d) { return m + "月" + d + "日（" + DOW[dow(d)] + "）"; }
+
+  function entries(d) { const mo = months[mk()]; return (mo && mo[d]) || []; }
+  function setEntries(d, list) {
+    const key = mk();
+    if (!months[key]) months[key] = {};
+    if (list.length) months[key][d] = list; else delete months[key][d];
+    if (!Object.keys(months[key]).length) delete months[key];
+  }
+  function allEntries() {
+    const out = [];
+    Object.values(months).forEach((mo) => Object.values(mo).forEach((list) => list.forEach((en) => out.push(en))));
+    return out;
+  }
+  function choreName(id) { const c = chores.find((x) => x.id === id); return c ? c.name : "（削除された家事）"; }
+  function personName(id) { const p = people.find((x) => x.id === id); return p ? p.name : "誰か"; }
+
+  // ---- カレンダー ----
+  function renderTitle() { $("title").innerHTML = m + "月<small>" + y + "年</small>"; }
+
+  function renderCal() {
+    const el = $("cal");
+    el.innerHTML = "";
+    DOW.forEach((w, i) => {
+      const h = document.createElement("div");
+      h.className = "dow" + (i === 0 ? " sun" : i === 6 ? " sat" : "");
+      h.textContent = w;
+      el.appendChild(h);
+    });
+    for (let i = 0; i < dow(1); i++) el.appendChild(document.createElement("div"));
+    const isThisMonth = now.getFullYear() === y && now.getMonth() + 1 === m;
+    for (let d = 1; d <= daysIn(); d++) {
+      const w = dow(d);
+      const cell = document.createElement("div");
+      cell.className = "cell" + (w === 0 ? " sun" : w === 6 ? " sat" : "") + (isThisMonth && now.getDate() === d ? " today" : "");
+
+      // 日付の空白部分：セル全体を覆うボタン（家事の上には重ならない）
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "cell-add";
+      add.setAttribute("aria-label", dayLabel(d) + "に家事を登録");
+      add.addEventListener("click", () => openAdd(d));
+
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = d;
+      num.setAttribute("aria-hidden", "true");
+      cell.append(add, num);
+
+      entries(d).forEach((en) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        const c = document.createElement("span"); c.className = "c"; c.textContent = choreName(en.chore);
+        const p = document.createElement("span"); p.className = "p"; p.textContent = personName(en.person);
+        chip.append(c, p);
+        chip.setAttribute("aria-label", dayLabel(d) + " " + choreName(en.chore) + " 担当 " + personName(en.person));
+        chip.addEventListener("click", () => openEdit(d, en.id));
+        cell.appendChild(chip);
+      });
+      el.appendChild(cell);
+    }
+  }
+
+  // ---- 家事・担当者の登録 ----
+  function setupList(cfg) {
+    const input = $(cfg.prefix + "In"), btn = $(cfg.prefix + "Add"), err = $(cfg.prefix + "Err");
+    const ul = $(cfg.prefix + "List"), count = $(cfg.prefix + "Count");
+
+    function showErr(t) { err.textContent = t; err.hidden = !t; }
+
+    function render() {
+      ul.innerHTML = "";
+      if (cfg.fixed) {
+        const li = document.createElement("li");
+        li.className = "fixed";
+        li.textContent = cfg.fixed;
+        ul.appendChild(li);
+      }
+      cfg.list.forEach((item) => {
+        const li = document.createElement("li");
+        const s = document.createElement("span"); s.textContent = item.name;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "del"; del.textContent = "×";
+        del.setAttribute("aria-label", item.name + "を削除");
+        del.addEventListener("click", () => remove(item));
+        li.append(s, del);
+        ul.appendChild(li);
+      });
+      count.textContent = "（" + cfg.list.length + "/" + MAX + "）";
+      const full = cfg.list.length >= MAX;
+      input.disabled = btn.disabled = full;
+      input.placeholder = full ? "上限の" + MAX + cfg.unit + "に達しました" : cfg.placeholder;
+    }
+
+    function add() {
+      const name = input.value.trim();
+      if (!name) { showErr("名前を入力してください。"); return; }
+      if (cfg.list.length >= MAX) { showErr("登録できるのは" + MAX + cfg.unit + "までです。"); return; }
+      if (cfg.list.some((x) => x.name === name) || name === cfg.fixed) { showErr("「" + name + "」はすでに登録されています。"); return; }
+      cfg.list.push({ id: uid(), name });
+      input.value = "";
+      showErr("");
+      save(); render(); renderCal();
+      if (!input.disabled) input.focus();
+    }
+
+    function remove(item) {
+      const used = allEntries().filter((en) => en[cfg.field] === item.id).length;
+      if (used && !confirm(cfg.confirmText(item.name, used))) return;
+      cfg.onRemove(item.id);
+      cfg.list.splice(cfg.list.indexOf(item), 1);
+      showErr("");
+      save(); render(); renderCal();
+    }
+
+    btn.addEventListener("click", add);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); add(); } });
+    input.addEventListener("input", () => showErr(""));
+    render();
+  }
+
+  setupList({
+    prefix: "chore", list: chores, field: "chore", unit: "個", placeholder: "例：料理",
+    confirmText: (n, k) => "「" + n + "」はカレンダーに" + k + "件登録されています。削除するとカレンダーからも消えます。削除しますか？",
+    onRemove: (id) => {
+      Object.keys(months).forEach((key) => {
+        Object.keys(months[key]).forEach((d) => {
+          const list = months[key][d].filter((en) => en.chore !== id);
+          if (list.length) months[key][d] = list; else delete months[key][d];
+        });
+        if (!Object.keys(months[key]).length) delete months[key];
+      });
+    },
+  });
+
+  setupList({
+    prefix: "person", list: people, field: "person", unit: "名", placeholder: "例：山田太郎", fixed: "誰か",
+    confirmText: (n, k) => "「" + n + "」はカレンダーで" + k + "件の担当になっています。削除すると担当が「誰か」に変わります。削除しますか？",
+    onRemove: (id) => { allEntries().forEach((en) => { if (en.person === id) en.person = SOMEONE; }); },
+  });
+
+  // ---- ダイアログ ----
+  const dlg = $("dlg");
+  let ctx = null; // {mode: "add"|"edit", d, id}
+
+  function option(sel, value, text) {
+    const o = document.createElement("option");
+    o.value = value; o.textContent = text;
+    sel.appendChild(o);
+  }
+  function fillSelects(choreVal, personVal) {
+    const sc = $("selChore"), sp = $("selPerson");
+    sc.innerHTML = ""; sp.innerHTML = "";
+    option(sc, "", chores.length ? "選んでください" : "家事が登録されていません");
+    chores.forEach((c) => option(sc, c.id, c.name));
+    option(sp, "", "選んでください");
+    option(sp, SOMEONE, "誰か");
+    people.forEach((p) => option(sp, p.id, p.name));
+    sc.value = choreVal; sp.value = personVal;
+  }
+  function showDlgErr(t) { $("dlgErr").textContent = t; $("dlgErr").hidden = !t; }
+
+  function openDialog(mode) {
+    $("dlgRegister").hidden = mode !== "add";
+    $("dlgChange").hidden = $("dlgDelete").hidden = mode !== "edit";
+    showDlgErr("");
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function closeDialog() {
+    if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
+    ctx = null;
+  }
+
+  function openAdd(d) {
+    ctx = { mode: "add", d };
+    $("dlgTitle").textContent = dayLabel(d) + "の家事を登録";
+    fillSelects("", "");
+    openDialog("add");
+  }
+  function openEdit(d, id) {
+    const en = entries(d).find((x) => x.id === id);
+    if (!en) return;
+    ctx = { mode: "edit", d, id };
+    $("dlgTitle").textContent = dayLabel(d) + "の家事";
+    fillSelects(en.chore, en.person);
+    openDialog("edit");
+  }
+
+  // 家事と担当者の両方が選ばれていなければ登録・変更できない
+  function readSelection() {
+    const chore = $("selChore").value, person = $("selPerson").value;
+    if (!chores.length) { showDlgErr("家事が登録されていません。ページ下の「家事」から追加してください。"); return null; }
+    if (!chore && !person) { showDlgErr("家事と担当者を選んでください。"); return null; }
+    if (!chore) { showDlgErr("家事を選んでください。"); return null; }
+    if (!person) { showDlgErr("担当者を選んでください。"); return null; }
+    return { chore, person };
+  }
+
+  $("dlgRegister").addEventListener("click", () => {
+    const s = readSelection();
+    if (!s || !ctx) return;
+    setEntries(ctx.d, entries(ctx.d).concat({ id: uid(), chore: s.chore, person: s.person }));
+    save(); renderCal(); closeDialog();
+  });
+  $("dlgChange").addEventListener("click", () => {
+    const s = readSelection();
+    if (!s || !ctx) return;
+    setEntries(ctx.d, entries(ctx.d).map((en) => (en.id === ctx.id ? { id: en.id, chore: s.chore, person: s.person } : en)));
+    save(); renderCal(); closeDialog();
+  });
+  $("dlgDelete").addEventListener("click", () => {
+    if (!ctx) return;
+    setEntries(ctx.d, entries(ctx.d).filter((en) => en.id !== ctx.id));
+    save(); renderCal(); closeDialog();
+  });
+  $("dlgBack").addEventListener("click", closeDialog);
+  $("selChore").addEventListener("change", () => showDlgErr(""));
+  $("selPerson").addEventListener("change", () => showDlgErr(""));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) closeDialog(); }); // 背景タップで閉じる
+  dlg.addEventListener("close", () => { ctx = null; });
+
+  // ---- 月の切り替え ----
+  $("prev").addEventListener("click", () => { if (m === 1) { y--; m = 12; } else m--; refresh(); });
+  $("next").addEventListener("click", () => { if (m === 12) { y++; m = 1; } else m++; refresh(); });
+
+  function refresh() { renderTitle(); renderCal(); }
+  refresh();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>

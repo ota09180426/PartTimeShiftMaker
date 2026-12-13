@@ -1,6 +1,6 @@
 // オフラインでも開けるようにするためのキャッシュ（更新時は VERSION を上げる）
-const VERSION = "v1";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
+const VERSION = "v3";
+const FILES = ["./", "./index.html", "./shift.html", "./chores.html","./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>希望シフトをつくる</title>
+<title>メニュー</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,16 +22,9 @@
   --ink: #1F2A3A;
   --sub: #5D6878;
   --line: #D3D9E1;
-  --marker: #FFE45C;
-  --marker-ink: #3A3000;
-  --ng: #8A96A6;
-  --sun: #C2413B;
   --sat: #2F62B8;
   --accent: #1F2A3A;
   --accent-ink: #FFFFFF;
-  --warn-bg: #FFF1E6;
-  --warn-ink: #8A3B00;
-  --ok-ink: #2E6B3F;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -39,383 +32,38 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #151A22; --card: #1E2430; --ink: #E8ECF2; --sub: #A3ADBB; --line: #343C4A;
-    --marker: #E8C93A; --marker-ink: #1E1900; --ng: #7C8796; --sun: #F07A72; --sat: #7FA8F0;
-    --accent: #E8ECF2; --accent-ink: #151A22; --warn-bg: #3A2614; --warn-ink: #FFC08A; --ok-ink: #8FD3A0;
+    --sat: #7FA8F0; --accent: #E8ECF2; --accent-ink: #151A22;
   }
 }
 :root[data-theme="dark"] {
   --paper: #151A22; --card: #1E2430; --ink: #E8ECF2; --sub: #A3ADBB; --line: #343C4A;
-  --marker: #E8C93A; --marker-ink: #1E1900; --ng: #7C8796; --sun: #F07A72; --sat: #7FA8F0;
-  --accent: #E8ECF2; --accent-ink: #151A22; --warn-bg: #3A2614; --warn-ink: #FFC08A; --ok-ink: #8FD3A0;
+  --sat: #7FA8F0; --accent: #E8ECF2; --accent-ink: #151A22;
 }
 *, *::before, *::after { box-sizing: inherit; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+html, body { height: 100%; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
   font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%;
 }
-main { max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; }
+main { max-width: 480px; min-height: 100%; margin: 0 auto; padding: 20px 16px 48px;
+  display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 
-.month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-.month h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: .02em; }
-.month h1 small { display: block; font-size: .8rem; font-weight: 500; color: var(--sub); letter-spacing: 0; }
-.nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
-  color: var(--ink); font-size: 1.2rem; cursor: pointer; }
-
-section { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-h2 { margin: 0 0 4px; font-size: 1.05rem; }
-.hint { margin: 0 0 12px; font-size: .85rem; color: var(--sub); }
-
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.dow { text-align: center; font-size: .75rem; color: var(--sub); padding-bottom: 2px; }
-.dow.sun { color: var(--sun); } .dow.sat { color: var(--sat); }
-.day { aspect-ratio: 1; border: none; border-radius: 10px; background: transparent; color: var(--ink);
-  font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; position: relative; padding: 0; }
-.day.sun { color: var(--sun); } .day.sat { color: var(--sat); }
-.day.ng { color: var(--ng); background:
-  repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--ng) 28%, transparent) 5px 6px); }
-.day.ng::after { content: "×"; position: absolute; top: 2px; right: 5px; font-size: .65rem; }
-.day.on { background: var(--marker); color: var(--marker-ink); font-weight: 700; }
-.day:disabled { cursor: default; }
-.day:focus-visible, button:focus-visible, input:focus-visible + span { outline: 2px solid var(--sat); outline-offset: 2px; }
-
-.field { margin-bottom: 16px; }
-.field:last-child { margin-bottom: 0; }
-.label { font-weight: 700; font-size: .95rem; margin-bottom: 6px; display: block; }
-.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.seg label { flex: 1; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg span { display: block; text-align: center; padding: 9px 0; font-weight: 500; cursor: pointer;
-  border-left: 1px solid var(--line); }
-.seg label:first-child span { border-left: none; }
-.seg input:checked + span { background: var(--accent); color: var(--accent-ink); }
-
-.times { display: flex; align-items: center; gap: 8px; }
-.times input, .text-in { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line);
-  border-radius: 10px; padding: 8px 10px; min-height: 44px; }
-.times input { flex: 1; }
-.text-in { width: 100%; }
-
-.primary { display: block; width: 100%; min-height: 52px; border: none; border-radius: 14px; background: var(--accent);
-  color: var(--accent-ink); font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
-.row { display: flex; gap: 8px; margin-top: 12px; }
-.secondary { flex: 1; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
-  color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
-.secondary.strong { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
-.status { font-size: .95rem; margin: 0 0 12px; }
-.status b { font-size: 1.3rem; }
-.msg { border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin: 0 0 12px; background: var(--warn-bg); color: var(--warn-ink); }
-.msg.ok { background: transparent; color: var(--ok-ink); padding: 0; }
-pre { white-space: pre-wrap; background: var(--paper); border-radius: 10px; padding: 12px; margin: 12px 0 0;
-  font: inherit; font-size: .9rem; max-height: 240px; overflow: auto; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  background: var(--accent); color: var(--accent-ink); padding: 10px 18px; border-radius: 999px; font-size: .9rem;
-  opacity: 0; transition: opacity .2s; pointer-events: none; }
-.toast.show { opacity: 1; }
-[hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+.menu { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 72px;
+  border: none; border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+  font: inherit; font-size: 1.15rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.menu:focus-visible { outline: 2px solid var(--sat); outline-offset: 2px; }
 </style>
 </head>
 <body>
 <main>
-  <div class="month">
-    <button class="nav" id="prev" aria-label="前の月">‹</button>
-    <h1 id="title"></h1>
-    <button class="nav" id="next" aria-label="次の月">›</button>
-  </div>
-
-  <section>
-    <h2>入れない日</h2>
-    <p class="hint">タップすると×がつきます。もう一度タップで解除。</p>
-    <div class="cal" id="ngCal"></div>
-  </section>
-
-  <section>
-    <div class="field">
-      <span class="label">連勤は最大</span>
-      <div class="seg" id="kSeg"></div>
-    </div>
-    <div class="field">
-      <span class="label">最低でも入る日数</span>
-      <div class="seg" id="mSeg"></div>
-    </div>
-    <div class="field">
-      <span class="label">勤務時間</span>
-      <div class="times">
-        <input type="time" id="start" aria-label="開始時刻">
-        <span>〜</span>
-        <input type="time" id="end" aria-label="終了時刻">
-      </div>
-    </div>
-    <div class="field">
-      <label class="label" for="evName">カレンダーでの予定名</label>
-      <input class="text-in" id="evName" type="text">
-    </div>
-  </section>
-
-  <button class="primary" id="make">シフトを作成</button>
-
-  <section id="result" hidden>
-    <h2>作成したシフト</h2>
-    <p class="hint">黄色が入る日です。タップで追加・削除できます。</p>
-    <p class="status" id="status"></p>
-    <div id="msgs"></div>
-    <div class="cal" id="shiftCal"></div>
-    <div class="row">
-      <button class="secondary" id="remake">作り直す</button>
-    </div>
-    <pre id="preview"></pre>
-    <div class="row">
-      <button class="secondary" id="copy">テキストをコピー</button>
-      <button class="secondary strong" id="ics">カレンダーに追加</button>
-    </div>
-  </section>
+  <a class="menu" href="shift.html">希望シフト作成</a>
+  <a class="menu" href="chores.html">家事当番表作成</a>
 </main>
-<div class="toast" id="toast" role="status"></div>
-
 <script>
-(function () {
-  const DOW = ["日", "月", "火", "水", "木", "金", "土"];
-  const KEY = "shift-tool-v1";
-  const $ = (id) => document.getElementById(id);
-
-  // ---- 状態 ----
-  const now = new Date();
-  let y = now.getFullYear(), m = now.getMonth() + 1; // 初期表示は翌月
-  if (m === 12) { y++; m = 1; } else { m++; }
-
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
-  const settings = Object.assign({ k: 3, mDays: 12, start: "10:00", end: "18:00", name: "バイト" }, saved.settings || {});
-  const months = saved.months || {}; // "2026-11": {ng:[], shifts:[]|null}
-
-  let ng = new Set(), shifts = null;
-
-  function mk() { return y + "-" + String(m).padStart(2, "0"); }
-  function daysIn() { return new Date(y, m, 0).getDate(); }
-  function dow(d) { return new Date(y, m - 1, d).getDay(); }
-
-  function load() {
-    const s = months[mk()] || {};
-    ng = new Set(s.ng || []);
-    shifts = s.shifts ? new Set(s.shifts) : null;
-  }
-  function save() {
-    months[mk()] = { ng: [...ng], shifts: shifts ? [...shifts] : null };
-    try { localStorage.setItem(KEY, JSON.stringify({ settings, months })); } catch (e) {}
-  }
-
-  // ---- 入力UI ----
-  function buildSeg(el, name, from, to, val, suffix, onChange) {
-    el.innerHTML = "";
-    for (let i = from; i <= to; i++) {
-      const lab = document.createElement("label");
-      lab.innerHTML = '<input type="radio" name="' + name + '" value="' + i + '"' + (i === val ? " checked" : "") + '><span>' + i + suffix + "</span>";
-      lab.querySelector("input").addEventListener("change", () => onChange(i));
-      el.appendChild(lab);
-    }
-  }
-  buildSeg($("kSeg"), "k", 1, 5, settings.k, "日", (v) => { settings.k = v; save(); if (shifts) renderResult(); });
-  buildSeg($("mSeg"), "mDays", 10, 15, settings.mDays, "日", (v) => { settings.mDays = v; save(); if (shifts) renderResult(); });
-  $("start").value = settings.start;
-  $("end").value = settings.end;
-  $("evName").value = settings.name;
-  $("start").addEventListener("change", (e) => { settings.start = e.target.value; save(); if (shifts) renderResult(); });
-  $("end").addEventListener("change", (e) => { settings.end = e.target.value; save(); if (shifts) renderResult(); });
-  $("evName").addEventListener("input", (e) => { settings.name = e.target.value; save(); });
-
-  // ---- カレンダー描画 ----
-  function drawCal(el, cellFn) {
-    el.innerHTML = "";
-    DOW.forEach((w, i) => {
-      const h = document.createElement("div");
-      h.className = "dow" + (i === 0 ? " sun" : i === 6 ? " sat" : "");
-      h.textContent = w;
-      el.appendChild(h);
-    });
-    const first = dow(1);
-    for (let i = 0; i < first; i++) el.appendChild(document.createElement("div"));
-    for (let d = 1; d <= daysIn(); d++) {
-      const b = document.createElement("button");
-      const w = dow(d);
-      b.type = "button";
-      b.className = "day" + (w === 0 ? " sun" : w === 6 ? " sat" : "");
-      b.textContent = d;
-      cellFn(b, d);
-      el.appendChild(b);
-    }
-  }
-
-  function renderNg() {
-    drawCal($("ngCal"), (b, d) => {
-      if (ng.has(d)) b.classList.add("ng");
-      b.setAttribute("aria-pressed", ng.has(d));
-      b.setAttribute("aria-label", m + "月" + d + "日" + (ng.has(d) ? " 入れない" : ""));
-      b.addEventListener("click", () => {
-        if (ng.has(d)) ng.delete(d); else { ng.add(d); if (shifts) shifts.delete(d); }
-        save(); renderNg(); if (shifts) renderResult();
-      });
-    });
-  }
-
-  function renderTitle() { $("title").innerHTML = m + "月<small>" + y + "年</small>"; }
-
-  // ---- シフト生成 ----
-  // 1) 入れる日の連続ブロックごとに「K日働いて1日休み」で最大限詰める
-  // 2) 混み合っている日から順に外して、最低日数まで減らす（外しても連勤は伸びない）
-  function generate() {
-    const N = daysIn(), K = settings.k, M = settings.mDays;
-    const sel = new Set();
-    let run = 0;
-    for (let d = 1; d <= N; d++) {
-      if (ng.has(d)) { run = 0; continue; }
-      if (run < K) { sel.add(d); run++; } else { run = 0; }
-    }
-    if (sel.size < M) return { ok: false, max: sel.size };
-    const weight = [0, 4, 2, 1];
-    while (sel.size > M) {
-      let best = [], bestScore = -1;
-      for (const d of sel) {
-        let s = 0;
-        for (let o = 1; o <= 3; o++) {
-          if (sel.has(d - o)) s += weight[o];
-          if (sel.has(d + o)) s += weight[o];
-        }
-        if (s > bestScore) { bestScore = s; best = [d]; } else if (s === bestScore) best.push(d);
-      }
-      sel.delete(best[Math.floor(Math.random() * best.length)]);
-    }
-    return { ok: true, sel };
-  }
-
-  function maxRun(set) {
-    let mx = 0, r = 0;
-    for (let d = 1; d <= daysIn(); d++) { if (set.has(d)) { r++; mx = Math.max(mx, r); } else r = 0; }
-    return mx;
-  }
-
-  function make() {
-    const r = generate();
-    if (!r.ok) {
-      shifts = null; save();
-      $("result").hidden = false;
-      $("status").textContent = "";
-      $("msgs").innerHTML = '<p class="msg">この条件だと最大' + r.max + "日しか入れません。入れない日を減らすか、連勤の上限を上げるか、最低日数を下げてください。</p>";
-      $("shiftCal").innerHTML = ""; $("preview").textContent = "";
-      $("copy").disabled = $("ics").disabled = $("remake").disabled = true;
-      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    shifts = r.sel; save(); renderResult();
-    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  // ---- 結果 ----
-  function sorted() { return [...shifts].sort((a, b) => a - b); }
-  function timeLabel() { return settings.start + "〜" + settings.end; }
-
-  function buildText() {
-    const lines = [m + "月の希望シフトです。"];
-    sorted().forEach((d) => lines.push(m + "/" + d + "(" + DOW[dow(d)] + ") " + timeLabel()));
-    lines.push("計" + shifts.size + "日");
-    return lines.join("\n");
-  }
-
-  function renderResult() {
-    $("result").hidden = false;
-    $("copy").disabled = $("ics").disabled = $("remake").disabled = false;
-    const mr = maxRun(shifts);
-    $("status").innerHTML = "計 <b>" + shifts.size + "</b> 日　最大連勤 <b>" + mr + "</b> 日";
-    const warns = [];
-    if (shifts.size < settings.mDays) warns.push("最低日数（" + settings.mDays + "日）まであと" + (settings.mDays - shifts.size) + "日です。");
-    if (mr > settings.k) warns.push(mr + "連勤になっている箇所があります（上限" + settings.k + "日）。");
-    if (!settings.start || !settings.end) warns.push("勤務時間を入力してください。");
-    $("msgs").innerHTML = warns.length
-      ? warns.map((w) => '<p class="msg">' + w + "</p>").join("")
-      : '<p class="msg ok">条件をすべて満たしています。</p>';
-    drawCal($("shiftCal"), (b, d) => {
-      if (ng.has(d)) { b.classList.add("ng"); b.disabled = true; b.setAttribute("aria-label", d + "日 入れない日"); return; }
-      if (shifts.has(d)) b.classList.add("on");
-      b.setAttribute("aria-pressed", shifts.has(d));
-      b.addEventListener("click", () => {
-        if (shifts.has(d)) shifts.delete(d); else shifts.add(d);
-        save(); renderResult();
-      });
-    });
-    $("preview").textContent = buildText();
-  }
-
-  // ---- 出力 ----
-  function toast(t) {
-    const el = $("toast"); el.textContent = t; el.classList.add("show");
-    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800);
-  }
-
-  $("copy").addEventListener("click", async () => {
-    const text = buildText();
-    try { await navigator.clipboard.writeText(text); toast("コピーしました"); return; } catch (e) {}
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-    try { document.execCommand("copy"); toast("コピーしました"); } catch (e) { toast("コピーできませんでした"); }
-    ta.remove();
-  });
-
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function utc(dt) {
-    return dt.getUTCFullYear() + pad(dt.getUTCMonth() + 1) + pad(dt.getUTCDate()) + "T" +
-      pad(dt.getUTCHours()) + pad(dt.getUTCMinutes()) + "00Z";
-  }
-  function esc(s) { return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
-
-  function buildIcs() {
-    const [sh, sm] = settings.start.split(":").map(Number);
-    const [eh, em] = settings.end.split(":").map(Number);
-    const stamp = utc(new Date());
-    const name = esc(settings.name || "バイト");
-    const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//shift-tool//JA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-    sorted().forEach((d) => {
-      // 日本時間(UTC+9)で計算
-      const s = new Date(Date.UTC(y, m - 1, d, sh - 9, sm));
-      let e = new Date(Date.UTC(y, m - 1, d, eh - 9, em));
-      if (e <= s) e = new Date(e.getTime() + 86400000); // 日付をまたぐ勤務
-      out.push("BEGIN:VEVENT",
-        "UID:" + y + pad(m) + pad(d) + "-" + Math.random().toString(36).slice(2, 10) + "@shift-tool",
-        "DTSTAMP:" + stamp, "DTSTART:" + utc(s), "DTEND:" + utc(e),
-        "SUMMARY:" + name, "END:VEVENT");
-    });
-    out.push("END:VCALENDAR");
-    return out.join("\r\n") + "\r\n";
-  }
-
-  $("ics").addEventListener("click", () => {
-    if (!settings.start || !settings.end) { toast("勤務時間を入力してください"); return; }
-    if (!shifts.size) { toast("シフトが1日もありません"); return; }
-    const blob = new Blob([buildIcs()], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "shift-" + mk() + ".ics";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  });
-
-  $("make").addEventListener("click", make);
-  $("remake").addEventListener("click", make);
-  $("prev").addEventListener("click", () => { if (m === 1) { y--; m = 12; } else m--; refresh(); });
-  $("next").addEventListener("click", () => { if (m === 12) { y++; m = 1; } else m++; refresh(); });
-
-  function refresh() {
-    load(); renderTitle(); renderNg();
-    if (shifts) renderResult(); else $("result").hidden = true;
-  }
-  refresh();
-
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   }
-})();
 </script>
 </body>
 </html>
